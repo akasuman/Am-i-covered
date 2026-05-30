@@ -1,0 +1,12 @@
+[
+  {
+    "query": "How much do I have to pay if my car is damaged by a hail storm?",
+    "expected_answer": "Hail damage falls under comprehensive coverage, which has a $250 deductible.",
+    "source_section": "Section 2: Comprehensive Coverage"
+  },
+  {
+    "query": "I accidentally backed into a tree. What is my deductible?",
+    "expected_answer": "Hitting a tree falls under collision coverage. Your deductible is $500.",
+    "source_section": "Section 1: Collision Coverage"
+  }
+]

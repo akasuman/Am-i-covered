@@ -1,0 +1,5 @@
+# Ignore secret environment variables
+backend/.env
+
+# Ignore hidden Python system files
+__pycache__/

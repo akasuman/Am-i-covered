@@ -1,0 +1,9 @@
+AM I COVERED - SAMPLE AUTO POLICY
+
+Section 1: Collision Coverage
+Collision coverage pays for damage to your car if you hit another vehicle or an object (like a fence or a tree). 
+The standard deductible for collision coverage is $500.
+
+Section 2: Comprehensive Coverage
+Comprehensive coverage pays for damage caused by events completely out of your control. This includes theft, vandalism, and weather events like hail or floods. 
+The standard deductible for comprehensive coverage is $250.
