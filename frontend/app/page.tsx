@@ -5,10 +5,10 @@ import { useState, useRef, useEffect } from "react";
 export default function Home() {
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState([
-    { role: "ai", content: "Hello! I am your AI insurance assistant. You can ask me general questions, or click the paperclip to upload your own policy PDF!" }
+    { role: "ai", content: "Hello! I am your Universal RAG Engine. Upload a PDF using the paperclip icon, and ask me anything about it!" }
   ]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isUploading, setIsUploading] = useState(false); // NEW: Track upload status
+  const [isUploading, setIsUploading] = useState(false); 
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -70,10 +70,10 @@ export default function Home() {
 
       const data = await response.json();
       
-      // Have the AI announce it successfully read the file!
-      setMessages(prev => [...prev, { role: "ai", content: `📁 ${data.message} I am ready to answer questions about it.` }]);
+      // Have the AI announce it successfully read the file without emojis
+      setMessages(prev => [...prev, { role: "ai", content: `${data.message} I am ready to answer questions about it.` }]);
     } catch (error) {
-      setMessages(prev => [...prev, { role: "ai", content: "❌ Error: Failed to upload the document." }]);
+      setMessages(prev => [...prev, { role: "ai", content: "Error: Failed to upload the document." }]);
     } finally {
       setIsUploading(false);
       // Reset the input so you can upload the same file again if needed
@@ -86,9 +86,9 @@ export default function Home() {
       
       <div className="text-center mb-8">
         <h1 className="text-4xl font-extrabold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400">
-          Am I Covered?
+          Universal RAG Engine
         </h1>
-        <p className="text-slate-400 font-medium">Your Personal Policy Assistant</p>
+        <p className="text-slate-400 font-medium">AI-Powered Document Analysis</p>
       </div>
 
       <div className="w-full max-w-3xl bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] flex flex-col h-[650px] overflow-hidden">
@@ -133,7 +133,7 @@ export default function Home() {
             className={`cursor-pointer flex items-center justify-center p-4 rounded-xl border border-white/10 transition-all ${
               isUploading ? 'bg-indigo-600/50 animate-pulse' : 'bg-white/5 hover:bg-white/10 hover:border-white/20'
             }`}
-            title="Upload Policy PDF"
+            title="Upload Document"
           >
             {isUploading ? (
                <span className="text-indigo-300 font-bold text-sm">...</span>
@@ -149,7 +149,7 @@ export default function Home() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="E.g., What happens if I hit a deer?"
+            placeholder="Ask anything about your document..."
             className="flex-1 bg-white/5 border border-white/10 text-white rounded-xl px-5 py-4 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder-slate-500"
           />
           <button

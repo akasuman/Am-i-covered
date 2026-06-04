@@ -29,19 +29,19 @@ print("5. Setting up the Databases...")
 try:
     db_client.get_collection("chat_cache")
 except:
-    print("   -> Creating new 'chat_cache' bucket in Qdrant!")
+    print("Creating new 'chat_cache' bucket in Qdrant!")
     db_client.create_collection(
         collection_name="chat_cache",
         vectors_config=VectorParams(size=384, distance=Distance.COSINE),
     )
 
-# Setup Policies Bucket
+# Setup Knowledge Base Bucket
 try:
-    db_client.get_collection("insurance_policies")
+    db_client.get_collection("knowledge_base")
 except:
-    print("   -> Creating new 'insurance_policies' bucket in Qdrant!")
+    print("Creating new 'knowledge_base' bucket in Qdrant!")
     db_client.create_collection(
-        collection_name="insurance_policies",
+        collection_name="knowledge_base",
         vectors_config=VectorParams(size=384, distance=Distance.COSINE),
     )
 
@@ -63,7 +63,6 @@ class MessageItem(BaseModel):
 class ChatRequest(BaseModel):
     history: List[MessageItem]
 
-
 # ==========================================
 # ROUTE 1: THE CHATBOT
 # ==========================================
@@ -80,16 +79,16 @@ async def chat_with_ai(req: ChatRequest):
     )
     
     if cache_results.points and cache_results.points[0].score > 0.85:
-        print(f"✅ CACHE HIT! (Similarity Score: {cache_results.points[0].score}) - Skipping Llama 3.3!")
+        print(f"CACHE HIT! (Similarity Score: {cache_results.points[0].score}) - Skipping Llama 3.3!")
         return {"reply": cache_results.points[0].payload['answer']}
     
-    print("❌ CACHE MISS. Reading policy and asking Llama 3.3...")
+    print("CACHE MISS. Reading document and asking Llama 3.3...")
 
     # STEP B: NORMAL RAG 
     search_response = db_client.query_points(
-        collection_name="insurance_policies",
+        collection_name="knowledge_base",
         query=query_vector,
-        limit=3 # Grab the top 3 most relevant paragraphs across all uploaded PDFs
+        limit=3 
     )
     
     found_text = ""
@@ -97,11 +96,12 @@ async def chat_with_ai(req: ChatRequest):
         found_text += point.payload['text'] + "\n\n"
         
     system_prompt = f"""
-    You are a helpful insurance assistant. Read the following policy document carefully. 
-    Answer the user's question ONLY using this document. 
-    If the document does not contain the answer, say "I cannot answer this based on the provided policy."
+    You are a highly intelligent and helpful document analysis assistant. 
+    Read the following extracted text carefully. 
+    Answer the user's question ONLY using the provided text. 
+    If the document does not contain the answer, politely say "I cannot answer this based on the provided document."
 
-    POLICY DOCUMENT:
+    EXTRACTED TEXT:
     {found_text}
     """
     
@@ -135,17 +135,16 @@ async def chat_with_ai(req: ChatRequest):
             )
         ]
     )
-    print("💾 Saved new answer to cache and verified it is searchable!")
+    print("Saved new answer to cache and verified it is searchable!")
     
     return {"reply": final_answer}
-
 
 # ==========================================
 # ROUTE 2: THE PDF UPLOADER
 # ==========================================
 @app.post("/upload")
 async def upload_policy(file: UploadFile = File(...)):
-    print(f"📂 Receiving file: {file.filename}")
+    print(f"Receiving file: {file.filename}")
     
     # 1. Read the PDF file directly from the network upload
     pdf_content = await file.read()
@@ -162,7 +161,7 @@ async def upload_policy(file: UploadFile = File(...)):
     chunk_size = 1000
     chunks = [full_text[i:i+chunk_size] for i in range(0, len(full_text), chunk_size)]
     
-    print(f"✂️ Sliced PDF into {len(chunks)} searchable chunks.")
+    print(f"Sliced PDF into {len(chunks)} searchable chunks.")
     
     # 4. Convert chunks to math and save to Qdrant
     points_to_insert = []
@@ -180,10 +179,10 @@ async def upload_policy(file: UploadFile = File(...)):
         )
         
     db_client.upsert(
-        collection_name="insurance_policies",
+        collection_name="knowledge_base",
         wait=True,
         points=points_to_insert
     )
     
-    print("✅ PDF successfully embedded into the database!")
+    print("PDF successfully embedded into the database!")
     return {"message": f"Successfully learned {file.filename}!"}
