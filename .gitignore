@@ -3,3 +3,10 @@ backend/.env
 
 # Ignore hidden Python system files
 __pycache__/
+
+# Ignore heavy frontend folders and builds
+node_modules/
+.next/
+
+# Ignore Python virtual environment (if you ever use one)
+venv/

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+body {
+  background-color: #020617; /* This forces a deep slate background */
+  color: white;
+}
